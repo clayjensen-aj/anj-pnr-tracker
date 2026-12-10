@@ -1,0 +1,39 @@
+name: Check PNR Status
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track-pnr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run PNR tracker
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PNR_API_URL: ${{ secrets.PNR_API_URL }}
+          PNR_API_KEY: ${{ secrets.PNR_API_KEY }}
+          PNR_API_HOST: ${{ secrets.PNR_API_HOST }}
+        run: python tracker.py
+
+      - name: Save updated pnrs.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pnrs.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update PNR status"
+            git push
+          fi
