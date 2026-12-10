@@ -1,0 +1,11 @@
+{
+  "pnrs": [
+    {
+      "pnr": "1234567890",
+      "journey_name": "Old Delhi to Saharsa",
+      "journey_date": "2026-12-27",
+      "last_wl": 4,
+      "status": "WL/4"
+    }
+  ]
+}
